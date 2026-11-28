@@ -1,0 +1,98 @@
+{
+  "contract_version": "wave2a-canonical-1",
+  "stage": "merge-4h",
+  "node": "merged",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "python": "3.14.6",
+  "started_utc": "2026-11-28T19:35:54.755732+00:00",
+  "elapsed_s": 4.14767,
+  "checks_total": 9,
+  "checks_failed": 0,
+  "checks": [
+    {
+      "name": "catalog_rows_match_curves",
+      "ok": true,
+      "detail": "24447 rows vs 24447"
+    },
+    {
+      "name": "month_coverage",
+      "ok": true,
+      "detail": "68 >= 68"
+    },
+    {
+      "name": "nan_rate_zero",
+      "ok": true,
+      "detail": "nan_rate=0.0"
+    },
+    {
+      "name": "global_window_keys_unique",
+      "ok": true,
+      "detail": "24447 unique of 24447"
+    },
+    {
+      "name": "dpoc_genuinely_distinct",
+      "ok": true,
+      "detail": "0.9399 of rows have dpoc != 0"
+    },
+    {
+      "name": "asymmetry_bounded",
+      "ok": true,
+      "detail": "max|asymmetry|=0.901140"
+    },
+    {
+      "name": "asymmetry_non_degenerate",
+      "ok": true,
+      "detail": "max|asymmetry|=0.901140"
+    },
+    {
+      "name": "timestamp_proof_1000_exact",
+      "ok": true,
+      "detail": "1000/1000"
+    },
+    {
+      "name": "lf_only_artifacts",
+      "ok": true,
+      "detail": "catalog has no CRLF"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "catalog_4h_merged.csv",
+      "bytes": 10905299,
+      "sha256": "adfa7ea2487c6b8e1a550fbb8c316c792f099eb8362c9720b5423363a690c6ff"
+    },
+    {
+      "path": "curves_4h_merged.npz",
+      "bytes": 14521027,
+      "sha256": "37e78221591865db567614eb9b9b5858cd5716996c0472088820c452e0617573"
+    }
+  ],
+  "encoded_months_count": 68,
+  "expected_months_count": 68,
+  "nan_rate": 0.0,
+  "timestamp_equality_proof": {
+    "matched": 1000,
+    "total": 1000,
+    "sampled": 1000,
+    "method": "epoch-aligned window boundaries (stride grid) vs raw tick month bounds (min_ms/max_ms), window_key tuple equality and n_ticks > 0",
+    "ok": true
+  },
+  "provenance": {
+    "runner_name": "quison-local-remerge",
+    "github_run_id": "46150587100",
+    "hostname": "Quison",
+    "tailscale_ip": "100.125.90.54",
+    "node_index": 0,
+    "shard_id": "merged",
+    "pid": 29728,
+    "utc_timestamp": "2026-11-28T19:35:59.188181+00:00"
+  },
+  "metrics": {
+    "tf": "4h",
+    "window_count": 24447,
+    "window_count_unique_keys": 24447,
+    "month_count": 68,
+    "dpoc_nonzero_fraction": 0.93995,
+    "max_abs_asymmetry": 0.90114
+  }
+}
