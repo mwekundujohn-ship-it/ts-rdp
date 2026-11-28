@@ -1,1 +1,1 @@
-{"fleet":"alpha","run_id":"46114382502","ip":"100.72.221.109","role":"worker2","self":"alpha-worker2-46114382502.taila83ca6.ts.net.","host":"alpha-worker2-46114382502","opencode":"ready","port":3389,"status":"ready","mt5":"ready","user":"rdp"}
+{"host":"alpha-worker2-46150869580","role":"worker2","run_id":"46150869580","mt5":"ready","self":"alpha-worker2-46150869580.taila83ca6.ts.net.","port":3389,"opencode":"ready","fleet":"alpha","user":"rdp","ip":"100.82.140.108","status":"ready"}
