@@ -1,0 +1,98 @@
+{
+  "contract_version": "wave2a-canonical-1",
+  "stage": "merge-6h",
+  "node": "merged",
+  "platform": "Windows-2022Server-10.0.20348-SP0",
+  "python": "3.12.10",
+  "started_utc": "2026-11-28T18:53:43.819126+00:00",
+  "elapsed_s": 1.712219,
+  "checks_total": 9,
+  "checks_failed": 0,
+  "checks": [
+    {
+      "name": "catalog_rows_match_curves",
+      "ok": true,
+      "detail": "16253 rows vs 16253"
+    },
+    {
+      "name": "month_coverage",
+      "ok": true,
+      "detail": "68 >= 68"
+    },
+    {
+      "name": "nan_rate_zero",
+      "ok": true,
+      "detail": "nan_rate=0.0"
+    },
+    {
+      "name": "global_window_keys_unique",
+      "ok": true,
+      "detail": "16253 unique of 16253"
+    },
+    {
+      "name": "dpoc_genuinely_distinct",
+      "ok": true,
+      "detail": "0.9430 of rows have dpoc != 0"
+    },
+    {
+      "name": "asymmetry_bounded",
+      "ok": true,
+      "detail": "max|asymmetry|=0.844789"
+    },
+    {
+      "name": "asymmetry_non_degenerate",
+      "ok": true,
+      "detail": "max|asymmetry|=0.844789"
+    },
+    {
+      "name": "timestamp_proof_1000_exact",
+      "ok": true,
+      "detail": "1000/1000"
+    },
+    {
+      "name": "lf_only_artifacts",
+      "ok": true,
+      "detail": "catalog has no CRLF"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "catalog_6h_merged.csv",
+      "bytes": 7242698,
+      "sha256": "3aa41a353f94f7a20a60bb3896d1d9fcf9b1739d754d773dbdbc36d0504971f4"
+    },
+    {
+      "path": "curves_6h_merged.npz",
+      "bytes": 9664590,
+      "sha256": "7c922d9eaffeda7f33e61cbbe4822fa775360a723f2a77d57304d4f6ee6cf569"
+    }
+  ],
+  "encoded_months_count": 68,
+  "expected_months_count": 68,
+  "nan_rate": 0.0,
+  "timestamp_equality_proof": {
+    "matched": 1000,
+    "total": 1000,
+    "sampled": 1000,
+    "method": "epoch-aligned window boundaries (stride grid) vs raw tick month bounds (min_ms/max_ms), window_key tuple equality and n_ticks > 0",
+    "ok": true
+  },
+  "provenance": {
+    "runner_name": "alpha-master",
+    "github_run_id": "46150587100",
+    "hostname": "runnervmmklod",
+    "tailscale_ip": "100.85.80.117",
+    "node_index": 0,
+    "shard_id": "merged",
+    "pid": 3956,
+    "utc_timestamp": "2026-11-28T18:53:45.632496+00:00"
+  },
+  "metrics": {
+    "tf": "6h",
+    "window_count": 16253,
+    "window_count_unique_keys": 16253,
+    "month_count": 68,
+    "dpoc_nonzero_fraction": 0.942964,
+    "max_abs_asymmetry": 0.844789
+  }
+}
