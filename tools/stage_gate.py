@@ -17,7 +17,11 @@ Hardened against the four holes found in the 2026-11-28 recon:
      matched == total >= 1000, and every artifact sha256 must match the bytes
      on disk.
 
-Exit codes: 0 = pass (manifest written), 1 = blocked (no manifest written).
+   H5 every .npz must open with numpy.load(allow_pickle=False), be a valid ZIP,
+      and contain non-empty arrays including the required key(s) (default curves).
+      --dry-run validates without writing a manifest (safe on locked stage dirs).
+
+Exit codes: 0 = pass (manifest written unless --dry-run), 1 = blocked (no manifest written).
 
 Usage:
     python tools/stage_gate.py --stage-dir out/stage --expected-months 68
@@ -186,11 +190,77 @@ def check_timestamp_proof(metrics: dict, shard: str, errors: list[str]) -> None:
             errors.append(f"timestamp_equality_proof total={total} < {MIN_PROOF_ROWS}")
 
 
+def check_npz_integrity(stage_dir: Path, artifacts: list[Path], errors: list[str],
+                        required_keys: list[str]) -> int:
+    """H5: every .npz must be a readable ZIP with non-empty, expected arrays.
+
+    Scans both declared artifacts and .npz files physically present in the stage
+    directory, so a truncated array cannot hide behind a stale/missing artifact entry.
+    Returns the number of .npz files inspected.
+    """
+    try:
+        import zipfile
+
+        import numpy as np
+    except Exception as exc:
+        errors.append(f"npz integrity check unavailable (import failed): {exc}")
+        return 0
+
+    candidates: dict[str, Path] = {}
+    for p in artifacts:
+        if p.suffix.lower() == ".npz":
+            candidates[resolve_key(p, stage_dir)] = p
+    for p in stage_dir.glob("*.npz"):
+        if p.is_file():
+            candidates[resolve_key(p, stage_dir)] = p
+    if not candidates:
+        return 0
+
+    for rel, p in sorted(candidates.items()):
+        if not zipfile.is_zipfile(p):
+            errors.append(f"npz is not a valid ZIP archive: {rel}")
+        try:
+            with np.load(p, allow_pickle=False) as z:
+                payload = {k: z[k] for k in z.files}
+        except Exception as exc:
+            errors.append(f"npz unreadable: {rel}: {type(exc).__name__}: {exc}")
+            continue
+        if not payload:
+            errors.append(f"npz contains no arrays: {rel}")
+            continue
+        for key, arr in payload.items():
+            if not hasattr(arr, "shape") or not hasattr(arr, "dtype"):
+                errors.append(f"npz key {key!r} is not an ndarray: {rel}")
+                continue
+            if int(arr.size) <= 0 or any(int(d) <= 0 for d in arr.shape):
+                errors.append(f"npz key {key!r} has empty/zero dimension shape={arr.shape}: {rel}")
+        for key in required_keys:
+            if key not in payload:
+                errors.append(f"npz missing required key {key!r}: {rel}")
+            elif getattr(payload[key], "ndim", 0) < 1:
+                errors.append(f"npz key {key!r} is not at least 1-D: {rel}")
+        curves = payload.get("curves")
+        if curves is not None and getattr(curves, "ndim", 0) != 2:
+            errors.append(f"npz 'curves' must be 2-D, got shape={getattr(curves, 'shape', None)}: {rel}")
+    return len(candidates)
+
+
+def resolve_key(path: Path, stage_dir: Path) -> str:
+    try:
+        return norm_rel(path, stage_dir)
+    except ValueError:
+        return path.name
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="hard stage promotion gate")
     ap.add_argument("--stage-dir", required=True, help="directory containing metrics_and_checks.json")
     ap.add_argument("--expected-months", type=int, default=None,
                     help="override expected month count; default from metrics")
+    ap.add_argument("--npz-required-key", action="append", default=[],
+                    help="array key that must exist in every .npz (repeatable; default: curves)")
+    ap.add_argument("--dry-run", action="store_true",
+                    help="validate only; do not write manifest.sha256")
     ap.add_argument("--quiet", action="store_true")
     args = ap.parse_args(argv)
 
@@ -304,6 +374,12 @@ def main(argv=None) -> int:
     # (g) timestamp equality proof (hardened)
     check_timestamp_proof(metrics, shard, errors)
 
+    # (h2) NPZ ZIP readability + array keys/shapes (H5)
+    required_keys = args.npz_required_key or ["curves"]
+    npz_count = check_npz_integrity(stage_dir, artifacts, errors, required_keys)
+    if not args.quiet:
+        print(f"[npz] inspected {npz_count} array file(s), required keys={required_keys}")
+
     # (h) CRLF in text artifacts + metrics file
     for p in artifacts:
         if not is_text(p):
@@ -323,6 +399,10 @@ def main(argv=None) -> int:
         for err in errors:
             print(f"  - {err}")
         return 1
+
+    if args.dry_run:
+        print("DRY RUN: validation complete, manifest.sha256 not written")
+        return 0
 
     # Manifest over LF-normalized artifact bytes.
     lines = []

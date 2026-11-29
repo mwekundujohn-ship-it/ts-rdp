@@ -1,0 +1,198 @@
+{
+  "stage": "wave2b",
+  "node": "Quison",
+  "contract_version": "wave2b-local-2",
+  "python": "3.14.6",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "started_utc": "2026-11-29T06:02:19.911428+00:00",
+  "elapsed_s": 428.277,
+  "checks_total": 6,
+  "checks_failed": 0,
+  "checks": [
+    {
+      "name": "causal_no_future_bars",
+      "ok": true,
+      "detail": "violations=0"
+    },
+    {
+      "name": "forward_realization_lock",
+      "ok": true,
+      "detail": "violations=0"
+    },
+    {
+      "name": "aligned_rows_nonzero",
+      "ok": true,
+      "detail": "{'5m': 1179310, '15m': 393050, '30m': 196471}"
+    },
+    {
+      "name": "vault_rows_nonzero",
+      "ok": true,
+      "detail": "{'30m': 196449, '1h': 98147, '4h': 24413, '6h': 16219}"
+    },
+    {
+      "name": "nan_rate_zero",
+      "ok": true,
+      "detail": "{'align_5m': 0.0, 'align_15m': 0.0, 'align_30m': 0.0, 'vault_30m': 0.0, 'vault_1h': 0.0, 'vault_4h': 0.0, 'vault_6h': 0.0}"
+    },
+    {
+      "name": "timestamp_equality_proof",
+      "ok": true,
+      "detail": "1000/1000"
+    }
+  ],
+  "metrics": {
+    "expected_months_count": 68,
+    "encoded_months_count": 68,
+    "nan_rate": 0.0,
+    "aligned_rows": {
+      "5m": 1179310,
+      "15m": 393050,
+      "30m": 196471
+    },
+    "vault_queries": {
+      "30m": 196449,
+      "1h": 98147,
+      "4h": 24413,
+      "6h": 16219
+    },
+    "vault_anchors": {
+      "30m": 133745,
+      "1h": 66833,
+      "4h": 16643,
+      "6h": 11065
+    },
+    "split_counts": {
+      "cascade_5m": {
+        "train": 802701,
+        "val": 210187,
+        "test": 166422
+      },
+      "cascade_15m": {
+        "train": 267531,
+        "val": 70051,
+        "test": 55468
+      },
+      "cascade_30m": {
+        "train": 133733,
+        "val": 35014,
+        "test": 27724
+      },
+      "vault_30m": {
+        "train": 133711,
+        "val": 35014,
+        "test": 27724
+      },
+      "vault_1h": {
+        "train": 66799,
+        "val": 17496,
+        "test": 13852
+      },
+      "vault_4h": {
+        "train": 16609,
+        "val": 4356,
+        "test": 3448
+      },
+      "vault_6h": {
+        "train": 11031,
+        "val": 2896,
+        "test": 2292
+      }
+    },
+    "raw_prehistory": {
+      "5m": {
+        "6h": 82,
+        "4h": 58,
+        "1h": 22,
+        "30m": 10,
+        "15m": 4
+      },
+      "15m": {
+        "6h": 26,
+        "4h": 18,
+        "1h": 6,
+        "30m": 2
+      },
+      "30m": {
+        "6h": 12,
+        "4h": 8,
+        "1h": 2
+      }
+    },
+    "dropped_rows": {
+      "5m": 82,
+      "15m": 26,
+      "30m": 12
+    },
+    "vault_dropped": {
+      "30m": 34,
+      "1h": 34,
+      "4h": 34,
+      "6h": 34
+    },
+    "future_bar_violations": 0,
+    "unrealized_anchor_violations": 0,
+    "timestamp_equality_proof": {
+      "matched": 1000,
+      "total": 1000,
+      "sampled": 1000,
+      "method": "window_key|t_open_ms|t_close_ms roundtrip on causal-aligned rows",
+      "ok": true
+    },
+    "artifact_names": [
+      "cascade_15m.csv.gz",
+      "cascade_30m.csv.gz",
+      "cascade_5m.csv.gz",
+      "vault_1h.csv.gz",
+      "vault_30m.csv.gz",
+      "vault_4h.csv.gz",
+      "vault_6h.csv.gz"
+    ]
+  },
+  "provenance": {
+    "runner_name": "quison-local-w2b",
+    "github_run_id": "46150587100",
+    "hostname": "Quison",
+    "tailscale_ip": "100.125.90.54",
+    "node_index": 0,
+    "shard_id": "merged",
+    "pid": 40428,
+    "utc_timestamp": "2026-11-29T06:09:28.188591+00:00"
+  },
+  "artifacts": [
+    {
+      "path": "cascade_15m.csv.gz",
+      "bytes": 32432407,
+      "sha256": "2cad6b39fea147c220e09b61970d07009e24a47fd7ab26f75ccdf2ba9fdb68d2"
+    },
+    {
+      "path": "cascade_30m.csv.gz",
+      "bytes": 14919367,
+      "sha256": "d922b9875fbb7bd94c3593dc5cd7e3d31391c5fd03eb5939173bc4cb0e7975e6"
+    },
+    {
+      "path": "cascade_5m.csv.gz",
+      "bytes": 88125989,
+      "sha256": "c89e901500237f4be003cd7d070d170c8a174148bbf9b90e5bc1fc875ce133aa"
+    },
+    {
+      "path": "vault_1h.csv.gz",
+      "bytes": 5319740,
+      "sha256": "1aa95ed10c82b947b6faadf8281ad7cb3f877618ef0d87984ecf2480ab4a2fb8"
+    },
+    {
+      "path": "vault_30m.csv.gz",
+      "bytes": 10732676,
+      "sha256": "09da1e0989dac2112b89f511356b720c3348a5498a7f5a24b322c7e9b5cec82d"
+    },
+    {
+      "path": "vault_4h.csv.gz",
+      "bytes": 1337591,
+      "sha256": "9f21a82e5c6d504cdc1d2e72ae5c9d6abb1f40d1f037e9ce89ba8d22b6efa843"
+    },
+    {
+      "path": "vault_6h.csv.gz",
+      "bytes": 880144,
+      "sha256": "f33e59c32a28d540a2db7a421e662f251591ec77d41a0b68a41861a10e2336cf"
+    }
+  ]
+}
