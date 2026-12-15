@@ -1,0 +1,30 @@
+{
+  "schema": "cluster_runner_job_v1",
+  "job_id": "smoke-pass1-001",
+  "fleet": "alpha",
+  "dry_run": false,
+  "created_at_utc": "2026-12-15T22:05:33Z",
+  "cluster_root": "C:\\cluster",
+  "inputs": {
+    "spec_path": "C:\\cluster\\runner_jobs\\smoke_pass1\\spec.json",
+    "script_path": "C:\\cluster\\runner_jobs\\smoke_pass1\\run_sweep.py",
+    "assertions_path": "C:\\cluster\\runner_jobs\\smoke_pass1\\verify_assertions.py"
+  },
+  "hashes": {
+    "spec_sha256": "bc6449ac6ca1a5128ac9cfade499cfb296bae3b15634f12a82c73e90853eb243",
+    "script_sha256": "29af210176765849d4030d156036a863bac8a6db61ccf25d53c01aac0af0c810",
+    "assertions_sha256": "36dc91b7c7396e02a8713ee71c8c6ed1835980314c3ee804b36caad286cd5fd6"
+  },
+  "target_artifacts": {
+    "results_json": "runner_jobs/completed/smoke-pass1-001/RESULTS.json",
+    "report_md": "runner_jobs/completed/smoke-pass1-001/REPORT.md"
+  },
+  "dispatch": {
+    "mode": "gitops_queue_manifest_only",
+    "config_path": "C:\\cluster\\mcp_tools\\runner_config.json",
+    "worktree_path": "C:\\cluster\\runner_stage\\worktrees\\alpha-jobs",
+    "git_remote": "https://github.com/mwekundujohn-ship-it/ts-rdp.git",
+    "git_branch": "quant/jobs",
+    "commit_message": "dispatch(alpha): smoke-pass1-001"
+  }
+}
