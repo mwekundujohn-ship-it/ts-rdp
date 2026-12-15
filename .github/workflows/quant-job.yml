@@ -1,0 +1,77 @@
+name: quant-job
+
+on:
+  push:
+    branches:
+      - quant/jobs
+    paths:
+      - 'jobs/queued/**'
+  workflow_dispatch:
+    inputs:
+      job_id:
+        description: 'Optional job id to run (blank = all pending queued jobs)'
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  quant-job:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    steps:
+      - name: Checkout quant/jobs
+        id: checkout
+        uses: actions/checkout@v4
+        with:
+          ref: quant/jobs
+          fetch-depth: 0
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install sweep dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install numpy pandas pyarrow numba scipy
+
+      - name: Run quant job runner
+        env:
+          NVIDIA_NIM_API_KEY: ${{ secrets.NVIDIA_NIM_API_KEY }}
+          NEMOTRON_MODEL: ${{ vars.NEMOTRON_MODEL || 'nvidia/nemotron-3-ultra-550b-a55b' }}
+          REQUESTED_JOB: ${{ github.event.inputs.job_id }}
+        run: |
+          if [ -n "$REQUESTED_JOB" ]; then
+            python tools/quant_job_runner.py --job-id "$REQUESTED_JOB"
+          else
+            python tools/quant_job_runner.py
+          fi
+
+      - name: Commit and push completed artifacts only
+        if: always() && steps.checkout.outcome == 'success'
+        run: |
+          git config user.name "quant-job-bot"
+          git config user.email "quant-job-bot@users.noreply.github.com"
+          if [ -z "$(git status --porcelain -- jobs/completed)" ]; then
+            echo "No completed artifacts to commit."
+            exit 0
+          fi
+          git add -- jobs/completed
+          git commit -m "chore(quant-job): publish results [skip ci]" -- jobs/completed
+          for attempt in 1 2 3; do
+            if git pull --rebase origin quant/jobs && git push origin HEAD:quant/jobs; then
+              exit 0
+            fi
+            if [ "$attempt" -eq 3 ]; then
+              echo "git pull --rebase && push failed after 3 attempts" >&2
+              exit 1
+            fi
+            sleep 3
+          done
