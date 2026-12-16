@@ -40,12 +40,17 @@ jobs:
       - name: Install sweep dependencies
         run: |
           python -m pip install --upgrade pip
-          python -m pip install numpy pandas pyarrow numba scipy
+          python -m pip install --prefer-binary numpy pandas pyarrow numba scipy duckdb polars boto3
 
       - name: Run quant job runner
         env:
           NVIDIA_NIM_API_KEY: ${{ secrets.NVIDIA_NIM_API_KEY }}
           NEMOTRON_MODEL: ${{ vars.NEMOTRON_MODEL || 'nvidia/nemotron-3-ultra-550b-a55b' }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          AWS_REGION: ${{ vars.AWS_REGION || 'eu-north-1' }}
+          AWS_DEFAULT_REGION: ${{ vars.AWS_REGION || 'eu-north-1' }}
+          QUANTSTORE_S3_BUCKET: ${{ vars.QUANTSTORE_S3_BUCKET }}
           REQUESTED_JOB: ${{ github.event.inputs.job_id }}
         run: |
           if [ -n "$REQUESTED_JOB" ]; then
@@ -53,6 +58,44 @@ jobs:
           else
             python tools/quant_job_runner.py
           fi
+
+      - name: Mirror new completed artifacts to QuantStore S3
+        if: always() && steps.checkout.outcome == 'success'
+        continue-on-error: true
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          AWS_REGION: ${{ vars.AWS_REGION || 'eu-north-1' }}
+          QUANTSTORE_S3_BUCKET: ${{ vars.QUANTSTORE_S3_BUCKET }}
+        run: |
+          python - <<'PY'
+          import os, pathlib, subprocess, boto3
+
+          bucket = os.environ.get("QUANTSTORE_S3_BUCKET", "").strip()
+          if not bucket or not os.environ.get("AWS_ACCESS_KEY_ID"):
+              print("S3 mirror skipped (no bucket/key configured).")
+              raise SystemExit(0)
+
+          st = subprocess.check_output(
+              ["git", "status", "--porcelain", "--", "jobs/completed"],
+              text=True,
+          )
+          root = pathlib.Path("jobs/completed")
+          s3 = boto3.client("s3", region_name=os.environ.get("AWS_REGION", "eu-north-1"))
+          uploaded = 0
+          seen = set()
+          for line in st.splitlines():
+              rel = line[3:].strip().strip('"')
+              p = pathlib.Path(rel)
+              candidates = list(p.rglob("*")) if p.is_dir() else [p]
+              for f in candidates:
+                  if f.is_file() and f.name in ("RESULTS.json", "REPORT.md") and f not in seen:
+                      seen.add(f)
+                      key = f"jobs/completed/{f.relative_to(root).as_posix()}"
+                      s3.upload_file(str(f), bucket, key)
+                      uploaded += 1
+          print(f"Mirrored {uploaded} new artifact file(s) to s3://{bucket}/jobs/completed/")
+          PY
 
       - name: Commit and push completed artifacts only
         if: always() && steps.checkout.outcome == 'success'
