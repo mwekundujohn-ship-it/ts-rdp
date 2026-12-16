@@ -1,0 +1,116 @@
+{
+  "job_id": "v2-sync-reaudit-001",
+  "script": "run_v2_audit.py",
+  "cli": {
+    "run": "--spec spec.json --out DIR",
+    "verify": "--spec spec.json --work-dir DIR --results RESULTS.json"
+  },
+  "outputs": ["RESULTS.json", "REPORT.md", "events.parquet"],
+  "seed": 42,
+  "runner_limit_min": 360,
+  "fleet": {
+    "alpha": ["E1", "E2", "E3", "E5", "E6"],
+    "beta": ["E4", "E7", "E8", "M1", "PLACEBO"]
+  },
+  "data": {
+    "base": "https://data.binance.vision/data/futures/um/",
+    "rest_allowed": false,
+    "core": ["BTCUSDT", "ETHUSDT", "SOLUSDT", "BNBUSDT", "XRPUSDT"],
+    "expansion": ["DOGEUSDT", "AVAXUSDT", "LINKUSDT", "SUIUSDT"],
+    "coverage_start": {
+      "klines": {"BTCUSDT": "2020-01-01", "ETHUSDT": "2020-01-01", "XRPUSDT": "2020-01-06", "BNBUSDT": "2020-02-10", "SOLUSDT": "2020-09-14", "SUIUSDT": "2023-05-03"},
+      "metrics": {"BTCUSDT": "2020-09-01", "default": "2021-12-01", "SUIUSDT": "2023-05-03"},
+      "bookDepth": {"default": "2023-01-01", "SUIUSDT": "2023-05-03"},
+      "bookTicker": {"start": "2023-05-16", "end": "2024-03-30"},
+      "liquidationSnapshot": null
+    },
+    "aggTrades_scope": "filled-event windows only, T to T+65m"
+  },
+  "qc": {
+    "bar_gap_s": 300,
+    "exit_gap_s": 3600,
+    "metrics": {"sort": true, "dedupe": true, "zero_oi_to_null": true, "lag_rows": 1},
+    "bookDepth_valid": "notional/depth at -1 < last_price AND notional/depth at +1 > last_price AND snapshot_age_s <= 60 AND snapshot_ts <= T"
+  },
+  "baseline": {
+    "r5_bp": "(C[i]/C[i-1]-1)*1e4",
+    "sigma24h": "std(r5, window=288, min_periods=100).shift(1)",
+    "z5": "r5/sigma24h",
+    "trigger_bp": {"BTCUSDT": -100, "alts": -150},
+    "z_max": -4.0,
+    "cooldown_bars": 12,
+    "same_bar_min": 2,
+    "limit_offset_bp": -50,
+    "ttl_bars": 1,
+    "fill_F0": "O[i+1] > P AND L[i+1] < P",
+    "fill_F1": "aggTrade price < P after T+1s AND cum volume below P >= order size",
+    "order_notional_usd": 10000,
+    "exit": "C[i+12]",
+    "sizing": "1/N_triggered",
+    "gross_cap": 1.0,
+    "fee_bp": {"maker_taker": 7, "maker_maker": 4}
+  },
+  "splits": {
+    "burn_in": ["2020-01-01", "2020-12-31"],
+    "dev_inspected": ["2022-01-01", "2022-12-31"],
+    "oos_a": [["2021-01-01", "2021-12-31"], ["2023-01-01", "2024-12-06"]],
+    "oos_b_baseline_tuned": ["2024-12-07", "2026-12-12"],
+    "sealed_x": "9-coin sync events >3600s from any 5-coin sync event; evaluate once",
+    "sealed_f": "after 2026-12-12; shadow only",
+    "embargo_h": 24
+  },
+  "stats": {
+    "unit": "sync_bar",
+    "unfilled_or_skipped_bp": 0,
+    "overlay_metric": "paired_delta_vs_baseline",
+    "bootstrap": {"cluster": "utc_day", "draws": 10000},
+    "alpha_one_sided": 0.05,
+    "holm_family": ["E2", "E3", "E5", "E6", "E7", "E8"],
+    "expanding_median_min_events": 40,
+    "gate_requires_rejected_mean_below_zero": true
+  },
+  "experiments": {
+    "E1": {"name": "frozen_reaudit", "fills": ["F0", "F1"], "covariates_only": ["sigma24h", "r4h", "r24h", "funding_sign"]},
+    "E2": {"name": "print_gate", "skip_if_release_in_trigger_bar": ["CPI", "NFP", "PPI", "PCE"], "fomc_gated": false},
+    "E3": {"name": "forced_flow_gate", "b": "mean(premium(T)-median_prior_24h)", "o": "mean(OI(T-5m)/OI(T-35m)-1)", "keep": "b < M_e(b) OR o < M_e(o)", "fallback": "b only"},
+    "E4": {"name": "depth_gate", "status": "exploratory", "A": "ask_notional(+1)/median_prior_24h", "keep": "A < M_e(A)", "abort_if_qc_fail_share_above": 0.4},
+    "E5": {"name": "vol_scaled_entry", "primary_offset_sigma": 2, "secondary_ladder_sigma": [1, 2, 4], "ladder_weights": [0.3333, 0.3333, 0.3334]},
+    "E6": {"name": "maker_take_profit", "tp": "L+0.5*(C[i-1]-L)", "tp_fill": "H > tp from bar i+2", "fallback": "taker at C[i+12]", "curve_min": [5, 10, 15, 30, 45, 60, 90, 120]},
+    "E7": {"name": "short_squeeze", "trigger_bp": {"BTCUSDT": 100, "alts": 150}, "z_min": 4.0, "limit_offset_bp": 50, "include_funding": true},
+    "E8": {"name": "universe_expansion", "universe": "core+expansion", "same_bar_min": 2, "evaluate_on": "sealed_x", "min_mean_bp": 30}
+  },
+  "metals_pilot_M1": {
+    "symbols": ["XAUUSDT", "XAGUSDT"],
+    "weekend_anchor": "PAXGUSDT indexPriceKlines",
+    "trigger": {"z_max": -4.0, "r5_max_bp": -30},
+    "offset_sigma": 2,
+    "ttl_bars": 1,
+    "exit_bars": 12,
+    "dev_end": "2026-06-30",
+    "test": ["2026-07-01", "2026-12-12"],
+    "macro_blackout_min": {"before": 5, "after": 60},
+    "session_blackout_utc": ["20:55", "23:05"],
+    "pass": {"perp_leg_gap_closure_min": 0.6, "mean_net_bp_above": 0}
+  },
+  "placebo": {"source": "Deriv Jump 10/25/50/100 ticks to M5", "trigger": "z5 <= -4", "expect": "gross mean CI contains 0, else pipeline bug"},
+  "kill": {
+    "K1_boot_lower95_max": 0,
+    "K2_min_mean_bp": 30,
+    "K3_ex_top5_mean_max": 0,
+    "K4_min_positive_years": 5,
+    "K5_max_fill_overstatement": 0.35,
+    "K6_demote_if_sync_minus_solo_lower95_at_or_below": 0
+  },
+  "parity_assertions": {
+    "trigger_bars_through": "2026-11-30",
+    "sync": {"2020": 83, "2021": 118, "2022": 84, "2023": 57, "2024": 49, "2025": 47, "2026": 27},
+    "solo": {"2020": 229, "2021": 290, "2022": 164, "2023": 110, "2024": 80, "2025": 60, "2026": 39},
+    "sync_2022_F0": {"filled_events": 57, "mean_net_bp": -15.9, "tolerance_bp": 0.5},
+    "spec_sha256_echoed": true,
+    "no_feature_timestamp_after_T": true
+  },
+  "promotion": {
+    "artifacts": ["spec.json", "signal_engine.py", "audit_report.json", "shadow_status.json"],
+    "requires": "E1 clears K1-K5 AND E8 passes AND shadow GTX rejection rate measured"
+  }
+}

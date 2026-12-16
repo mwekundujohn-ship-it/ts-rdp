@@ -1,0 +1,30 @@
+{
+  "schema": "cluster_runner_job_v1",
+  "job_id": "v2-sync-reaudit-001-alpha",
+  "fleet": "alpha",
+  "dry_run": false,
+  "created_at_utc": "2026-12-16T10:21:00Z",
+  "cluster_root": "C:\\cluster",
+  "inputs": {
+    "spec_path": "C:\\cluster\\work\\v2_audit\\bundles\\v2-sync-reaudit-001-alpha\\spec.json",
+    "script_path": "C:\\cluster\\work\\v2_audit\\bundles\\v2-sync-reaudit-001-alpha\\run_sweep.py",
+    "assertions_path": "C:\\cluster\\work\\v2_audit\\bundles\\v2-sync-reaudit-001-alpha\\verify_assertions.py"
+  },
+  "hashes": {
+    "spec_sha256": "2d5847d6b4b497d7bad5a34e39aa444d9ec7a190e8ae47ee292c853ac08ee610",
+    "script_sha256": "2925ff210f93172ad482076b72f793b3d5466dcbd5d66dd2b7e28566cab5bd80",
+    "assertions_sha256": "6b001b369fbf08a5f512175b426e9848f77de1979cb8fda3e4b3cece3799d150"
+  },
+  "target_artifacts": {
+    "results_json": "runner_jobs/completed/v2-sync-reaudit-001-alpha/RESULTS.json",
+    "report_md": "runner_jobs/completed/v2-sync-reaudit-001-alpha/REPORT.md"
+  },
+  "dispatch": {
+    "mode": "gitops_queue_manifest_only",
+    "config_path": "C:\\cluster\\mcp_tools\\runner_config.json",
+    "worktree_path": "C:\\cluster\\runner_stage\\worktrees\\alpha-jobs",
+    "git_remote": "https://github.com/mwekundujohn-ship-it/ts-rdp.git",
+    "git_branch": "quant/jobs",
+    "commit_message": "dispatch(alpha): v2-sync-reaudit-001-alpha"
+  }
+}
